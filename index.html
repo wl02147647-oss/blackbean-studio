@@ -1,0 +1,1628 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>黑豆小兵工作室｜網站架設・報表自動化・Python 爬蟲・TradingView 指標客製</title>
+<meta name="description" content="接網站架設、Excel／CSV 報表自動化、Python 資料爬取、TradingView 指標客製。小案也接，先把需求寫清楚，再報價、再動工。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="黑豆小兵工作室">
+<meta property="og:description" content="每週重複的工作，寫成程式交給電腦。網站架設・報表自動化・爬蟲・指標客製。">
+<meta property="og:url" content="https://wl02147647-oss.github.io/blackbean-studio/">
+<meta property="og:image" content="https://wl02147647-oss.github.io/blackbean-studio/img/pantlas.jpg">
+<link rel="canonical" href="https://wl02147647-oss.github.io/blackbean-studio/">
+<link rel="icon" href="img/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #EEF1F4;
+  --surface: #FFFFFF;
+  --ink: #1B2230;
+  --muted: #4A5872;
+  --line: #D4DCE6;
+  --line-strong: #C3CDD9;
+  --accent: #2E7D5A;
+  --accent-hover: #226346;
+  --accent-soft: #E5F3EC;
+  --highlight: #F4D35E;
+  --highlight-soft: #FCF3CF;
+  --pen: #22409A;
+  --radius: 10px;
+  --radius-sm: 6px;
+  --shadow-sm: 0 2px 8px rgba(27, 34, 48, 0.05);
+  --shadow-md: 0 12px 32px rgba(27, 34, 48, 0.09);
+  --shadow-lg: 0 20px 48px rgba(27, 34, 48, 0.14);
+  --container: 1160px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+body {
+  margin: 0;
+  font-family: 'Noto Sans TC', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+a { color: var(--accent); transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease; }
+a:hover { color: var(--accent-hover); }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.container {
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* Scroll Progress */
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 0%;
+  background: linear-gradient(90deg, var(--accent), var(--highlight));
+  z-index: 120;
+  transition: width 0.08s linear;
+}
+
+/* Header */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(238, 241, 244, 0.84);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid transparent;
+  transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+.site-header.scrolled {
+  background: rgba(255, 255, 255, 0.92);
+  border-bottom-color: var(--line);
+  box-shadow: 0 4px 18px rgba(27, 34, 48, 0.06);
+}
+.header-inner {
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--ink);
+  font-weight: 900;
+  font-size: 18px;
+  letter-spacing: 0.02em;
+}
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  display: block;
+  flex-shrink: 0;
+  transition: transform 0.25s ease;
+}
+.brand:hover .brand-mark { transform: scale(1.06) rotate(-3deg); }
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.nav-link {
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 500;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  position: relative;
+}
+.nav-link:hover, .nav-link.active {
+  color: var(--accent);
+  background: rgba(46, 125, 90, 0.08);
+}
+.nav-cta {
+  background: var(--accent);
+  color: #FFFFFF;
+  text-decoration: none;
+  padding: 10px 18px;
+  border-radius: var(--radius-sm);
+  font-weight: 700;
+  font-size: 15px;
+  min-height: 42px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 6px;
+  box-shadow: 0 2px 8px rgba(46, 125, 90, 0.25);
+}
+.nav-cta:hover {
+  background: var(--accent-hover);
+  color: #FFFFFF;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(46, 125, 90, 0.30);
+}
+
+.menu-toggle {
+  display: none;
+  background: var(--surface);
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  width: 42px;
+  height: 42px;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--ink);
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-decoration: none;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 16px;
+  padding: 13px 24px;
+  border-radius: var(--radius-sm);
+  min-height: 48px;
+  cursor: pointer;
+  border: 2px solid transparent;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+.btn-primary {
+  background: var(--accent);
+  color: #FFFFFF;
+  box-shadow: 0 4px 14px rgba(46, 125, 90, 0.26);
+}
+.btn-primary:hover {
+  background: var(--accent-hover);
+  color: #FFFFFF;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(46, 125, 90, 0.32);
+}
+.btn-outline {
+  background: rgba(255, 255, 255, 0.7);
+  color: var(--ink);
+  border-color: var(--ink);
+}
+.btn-outline:hover {
+  background: var(--ink);
+  color: #FFFFFF;
+  transform: translateY(-2px);
+}
+.btn-sm {
+  font-size: 14px;
+  padding: 8px 14px;
+  min-height: 36px;
+}
+
+/* Hero */
+.hero {
+  position: relative;
+  padding: 56px 0 84px;
+  background-image: radial-gradient(rgba(27, 34, 48, 0.08) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+.hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  gap: 48px;
+  align-items: center;
+}
+.hero-grid > *, .contact-grid > * { min-width: 0; }
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 20px;
+  box-shadow: var(--shadow-sm);
+}
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 0 rgba(46, 125, 90, 0.55);
+  animation: pulseDot 2.2s infinite;
+}
+@keyframes pulseDot {
+  0% { box-shadow: 0 0 0 0 rgba(46, 125, 90, 0.55); }
+  70% { box-shadow: 0 0 0 8px rgba(46, 125, 90, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(46, 125, 90, 0); }
+}
+
+.hero h1 {
+  margin: 0;
+  font-size: clamp(34px, 4.8vw, 56px);
+  line-height: 1.18;
+  font-weight: 900;
+  letter-spacing: -0.015em;
+}
+.hero h1 .underline-accent {
+  position: relative;
+  display: inline-block;
+  z-index: 1;
+}
+.hero h1 .underline-accent::after {
+  content: '';
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  bottom: 4px;
+  height: 12px;
+  background: var(--highlight);
+  z-index: -1;
+  border-radius: 3px;
+}
+.hero-lead {
+  margin: 22px 0 0;
+  font-size: 18px;
+  line-height: 1.8;
+  color: var(--muted);
+  max-width: 34em;
+}
+.hero-actions {
+  margin-top: 30px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.hero-trust {
+  margin-top: 28px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line-strong);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.hero-trust span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 500;
+}
+.hero-trust strong { color: var(--ink); }
+
+/* Interactive Spec Card */
+.spec-card-wrap {
+  position: relative;
+}
+.spec-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.spec-tab {
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+.spec-tab:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+.spec-tab.active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #FFFFFF;
+}
+
+.spec-card {
+  margin: 0;
+  background: var(--surface);
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  box-shadow: 0 2px 0 #C9D1DC, var(--shadow-md);
+  padding: 26px 28px 22px;
+  transform: rotate(-1deg);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.spec-card:hover {
+  transform: rotate(0deg) translateY(-4px);
+  box-shadow: 0 4px 0 #C9D1DC, var(--shadow-lg);
+}
+.spec-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 2px solid var(--ink);
+  padding-bottom: 12px;
+}
+.spec-title {
+  font-weight: 900;
+  font-size: 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.spec-badge {
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--accent-soft);
+  color: var(--accent);
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+.spec-list { margin: 0; }
+.spec-row {
+  display: flex;
+  gap: 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid #E3E8EF;
+  align-items: baseline;
+}
+.spec-row dt {
+  flex: 0 0 52px;
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--ink);
+}
+.spec-row dd {
+  margin: 0;
+  font-family: 'LXGW WenKai TC', 'Noto Serif TC', serif;
+  font-size: 19px;
+  line-height: 1.5;
+  color: var(--pen);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.spec-row.is-switching dd {
+  opacity: 0;
+  transform: translateY(4px);
+}
+.spec-row.highlight-row {
+  border-bottom: 0;
+  padding: 14px 10px;
+  margin: 6px -10px 0;
+  background: var(--highlight);
+  border-radius: var(--radius-sm);
+}
+.spec-row.highlight-row dd { color: var(--ink); }
+.spec-foot {
+  margin: 14px 0 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: var(--muted);
+}
+.spec-meta-chip {
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--bg);
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Section Generic */
+.section { padding: 80px 0; }
+.section-white { background: var(--surface); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.section-dark {
+  background: var(--ink);
+  color: #EEF1F4;
+  position: relative;
+  overflow: hidden;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 26px 26px;
+}
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 36px;
+}
+.section-eyebrow {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin: 0 0 6px;
+}
+.section-dark .section-eyebrow { color: var(--highlight); }
+.section h2 {
+  margin: 0;
+  font-size: clamp(26px, 3.2vw, 34px);
+  font-weight: 900;
+  line-height: 1.25;
+}
+.section-desc {
+  margin: 10px 0 0;
+  font-size: 16px;
+  line-height: 1.75;
+  color: var(--muted);
+  max-width: 44em;
+}
+.section-dark .section-desc { color: #C3CBD8; }
+
+/* Services Table / Responsive Cards */
+.services-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 16px;
+}
+.services-table thead tr {
+  border-bottom: 2px solid var(--ink);
+  text-align: left;
+}
+.services-table th {
+  padding: 12px 16px;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--muted);
+}
+.services-table th:first-child { padding-left: 0; }
+.services-table th:last-child { padding-right: 0; }
+.services-table tbody tr {
+  border-bottom: 1px solid var(--line);
+  transition: background-color 0.18s ease;
+}
+.services-table tbody tr:hover {
+  background: #F7F9FB;
+}
+.services-table tbody tr:last-child { border-bottom: 0; }
+.services-table td, .services-table tbody th {
+  padding: 20px 16px;
+  vertical-align: middle;
+}
+.services-table tbody th {
+  padding-left: 0;
+  text-align: left;
+  font-weight: 700;
+  font-size: 17px;
+  color: var(--ink);
+}
+.service-sub {
+  display: block;
+  font-weight: 400;
+  font-size: 14px;
+  color: var(--muted);
+  margin-top: 3px;
+}
+.price-cell {
+  font-weight: 900;
+  font-size: 18px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.price-prefix {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+  margin-right: 2px;
+}
+.time-cell { white-space: nowrap; color: var(--muted); font-size: 15px; }
+.action-cell { padding-right: 0 !important; text-align: right; white-space: nowrap; }
+.pick-service-btn {
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid transparent;
+  padding: 7px 12px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+.pick-service-btn:hover {
+  background: var(--accent);
+  color: #FFFFFF;
+}
+
+/* Works Grid */
+.works-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+}
+.work-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+.work-card:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-lg);
+  border-color: var(--line-strong);
+}
+.work-media {
+  position: relative;
+  overflow: hidden;
+  background: #DCE3EC;
+  aspect-ratio: 4 / 3;
+  cursor: zoom-in;
+  border: 0;
+  padding: 0;
+  width: 100%;
+  display: block;
+}
+.work-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.4s ease;
+}
+.work-card:hover .work-media img { transform: scale(1.04); }
+.work-zoom-hint {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  background: rgba(27, 34, 48, 0.82);
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 999px;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  pointer-events: none;
+}
+.work-card:hover .work-zoom-hint, .work-media:focus-visible .work-zoom-hint {
+  opacity: 1;
+  transform: translateY(0);
+}
+.work-body {
+  padding: 20px 22px 24px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.work-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.work-tag {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  background: var(--bg);
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+.work-body h3 {
+  margin: 0 0 8px;
+  font-size: 20px;
+  font-weight: 900;
+}
+.work-body p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+/* Process Steps */
+.process-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 20px;
+}
+.process-step {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-top: 3px solid var(--highlight);
+  border-radius: var(--radius-sm);
+  padding: 20px 18px;
+  transition: transform 0.22s ease, background-color 0.22s ease, border-color 0.22s ease;
+}
+.process-step:hover {
+  transform: translateY(-4px);
+  background: rgba(255, 255, 255, 0.07);
+}
+.step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: rgba(244, 211, 94, 0.16);
+  color: var(--highlight);
+  font-size: 18px;
+  font-weight: 900;
+}
+.process-step h3 {
+  margin: 14px 0 6px;
+  font-size: 17px;
+  font-weight: 700;
+  color: #FFFFFF;
+}
+.process-step p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.7;
+  color: #C3CBD8;
+}
+
+/* Boundary + Contact Grid */
+.contact-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 36px;
+  align-items: start;
+}
+.boundary-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 28px;
+  box-shadow: var(--shadow-sm);
+}
+.boundary-card h2 {
+  margin: 0 0 8px;
+  font-size: 26px;
+  font-weight: 900;
+}
+.boundary-sub {
+  margin: 0 0 20px;
+  font-size: 15px;
+  color: var(--muted);
+}
+.boundary-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.boundary-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 15px;
+  line-height: 1.65;
+  padding: 12px 14px;
+  background: var(--bg);
+  border-radius: var(--radius-sm);
+}
+.boundary-icon {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(27, 34, 48, 0.10);
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 900;
+  margin-top: 2px;
+}
+
+.contact-card {
+  background: var(--surface);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  padding: 32px;
+  box-shadow: 0 6px 0 rgba(27, 34, 48, 0.08), var(--shadow-md);
+}
+.contact-card h2 {
+  margin: 0 0 8px;
+  font-size: 28px;
+  font-weight: 900;
+}
+.contact-card > p {
+  margin: 0 0 22px;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+/* Mini Spec Builder */
+.builder-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.field {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.field-full { grid-column: 1 / -1; }
+.field label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.field input, .field select {
+  width: 100%;
+  min-width: 0;
+  font-family: inherit;
+  font-size: 15px;
+  padding: 10px 12px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: #FAFBFD;
+  color: var(--ink);
+  transition: border-color 0.18s ease, background-color 0.18s ease;
+}
+.field input:focus, .field select:focus {
+  border-color: var(--accent);
+  background: #FFFFFF;
+}
+.builder-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 22px;
+}
+.builder-actions .btn { flex: 1 1 200px; }
+
+.contact-links {
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.contact-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-decoration: none;
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  font-weight: 700;
+  font-size: 15px;
+  border: 1.5px solid var(--line-strong);
+  color: var(--ink);
+  background: var(--surface);
+}
+.contact-link:hover {
+  border-color: var(--ink);
+  background: var(--bg);
+  color: var(--ink);
+  transform: translateX(2px);
+}
+.contact-link.is-line {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #FFFFFF;
+}
+.contact-link.is-line:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+  color: #FFFFFF;
+}
+.contact-link small {
+  font-weight: 500;
+  opacity: 0.85;
+}
+.contact-qrs {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px dashed var(--line-strong);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.contact-qr-box {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  background: var(--bg);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+}
+.contact-qr-box img {
+  width: 68px;
+  height: 68px;
+  border-radius: 6px;
+  background: #FFFFFF;
+  padding: 4px;
+  flex-shrink: 0;
+  display: block;
+}
+.contact-qr-meta strong {
+  display: block;
+  font-size: 14px;
+  color: var(--ink);
+}
+.contact-qr-meta span {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+/* Footer */
+.site-footer {
+  border-top: 1px solid var(--line-strong);
+  padding: 28px 24px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--muted);
+}
+.site-footer a { color: var(--muted); }
+.site-footer a:hover { color: var(--ink); }
+
+/* Lightbox */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: rgba(15, 20, 30, 0.86);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.22s ease, visibility 0.22s ease;
+}
+.lightbox.open {
+  opacity: 1;
+  visibility: visible;
+}
+.lightbox-inner {
+  max-width: 980px;
+  width: 100%;
+  background: var(--surface);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+  transform: scale(0.96);
+  transition: transform 0.22s ease;
+}
+.lightbox.open .lightbox-inner { transform: scale(1); }
+.lightbox-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--line);
+}
+.lightbox-title { font-weight: 900; font-size: 17px; margin: 0; }
+.lightbox-close {
+  background: var(--bg);
+  border: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  font-size: 20px;
+  cursor: pointer;
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.lightbox-close:hover { background: var(--line); }
+.lightbox-img {
+  display: block;
+  width: 100%;
+  max-height: 74vh;
+  object-fit: contain;
+  background: #141A24;
+}
+.lightbox-caption {
+  padding: 14px 20px;
+  font-size: 14px;
+  color: var(--muted);
+  margin: 0;
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%) translateY(16px);
+  background: var(--ink);
+  color: #FFFFFF;
+  padding: 12px 20px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: var(--shadow-lg);
+  z-index: 250;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Reveal Animation */
+.reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.55s ease, transform 0.55s ease;
+}
+.reveal.in-view {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Responsive */
+@media (max-width: 960px) {
+  .hero-grid, .contact-grid { grid-template-columns: 1fr; }
+  .works-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .process-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .spec-card { transform: none; }
+}
+
+@media (max-width: 720px) {
+  .container, .header-inner { padding-left: 18px; padding-right: 18px; }
+  .spec-card { padding: 20px 18px 18px; }
+  .spec-row dd { font-size: 17px; }
+  .menu-toggle { display: inline-flex; }
+  .nav {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    padding: 12px 24px 20px;
+    flex-direction: column;
+    align-items: stretch;
+    box-shadow: var(--shadow-md);
+  }
+  .nav.open { display: flex; }
+  .nav-cta { margin-left: 0; justify-content: center; margin-top: 6px; }
+  .hero { padding: 36px 0 60px; }
+  .section { padding: 56px 0; }
+  .works-grid, .process-list, .builder-grid, .contact-qrs { grid-template-columns: 1fr; }
+
+  /* Mobile Card Layout for Services Table */
+  .services-table thead { display: none; }
+  .services-table, .services-table tbody, .services-table tr, .services-table td, .services-table th {
+    display: block;
+    width: 100%;
+  }
+  .services-table tbody tr {
+    background: #FAFBFD;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px;
+    margin-bottom: 14px;
+  }
+  .services-table tbody tr:last-child { margin-bottom: 0; }
+  .services-table tbody th, .services-table td {
+    padding: 6px 0;
+  }
+  .services-table td[data-label]::before {
+    content: attr(data-label) '：';
+    font-weight: 700;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .action-cell { text-align: left; padding-top: 12px !important; }
+  .contact-card, .boundary-card { padding: 22px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  .reveal { opacity: 1; transform: none; }
+}
+</style>
+</head>
+<body>
+<div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+<header class="site-header" id="siteHeader">
+  <div class="header-inner">
+    <a href="#top" class="brand">
+      <svg class="brand-mark" width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+        <rect width="32" height="32" rx="7" fill="#1B2230"></rect>
+        <path d="M9 10l6 5.5L9 21" fill="none" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"></path>
+        <rect x="16.5" y="20" width="7.5" height="2.8" rx="1.4" fill="#2E7D5A"></rect>
+      </svg>
+      <span>黑豆小兵工作室</span>
+    </a>
+
+    <button class="menu-toggle" id="menuToggle" type="button" aria-label="開啟選單" aria-expanded="false" aria-controls="mainNav">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+
+    <nav class="nav" id="mainNav" aria-label="主選單">
+      <a href="#services" class="nav-link">服務與價格</a>
+      <a href="#works" class="nav-link">作品</a>
+      <a href="#process" class="nav-link">合作流程</a>
+      <a href="#contact" class="nav-cta">LINE 詢價</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section id="top" class="hero">
+    <div class="container hero-grid">
+      <div>
+        <div class="status-pill">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span>開放接案中・1 個工作天內回覆</span>
+        </div>
+        <h1>每週重複的工作，<br><span class="underline-accent">寫成程式</span>交給電腦。</h1>
+        <p class="hero-lead">網站架設、Excel／CSV 報表自動化、Python 資料爬取、TradingView 指標客製。小案也接，先把需求寫清楚，再報價、再動工。</p>
+        <div class="hero-actions">
+          <a href="#contact" class="btn btn-primary">寫需求單・LINE 詢價</a>
+          <a href="#services" class="btn btn-outline">看服務與價格</a>
+        </div>
+        <div class="hero-trust">
+          <span><strong>NT$2,500</strong> 起接小案</span>
+          <span><strong>30% / 70%</strong> 分期驗收</span>
+          <span>交付後 <strong>7 天</strong> 免費修 Bug</span>
+        </div>
+      </div>
+
+      <div class="spec-card-wrap">
+        <div class="spec-tabs" role="tablist" aria-label="需求單範例切換">
+          <button type="button" class="spec-tab active" role="tab" aria-selected="true" data-preset="excel">報表自動化</button>
+          <button type="button" class="spec-tab" role="tab" aria-selected="false" data-preset="crawler">Python 爬蟲</button>
+          <button type="button" class="spec-tab" role="tab" aria-selected="false" data-preset="tv">TradingView 指標</button>
+          <button type="button" class="spec-tab" role="tab" aria-selected="false" data-preset="web">形象官網</button>
+        </div>
+
+        <figure class="spec-card" id="heroSpecCard">
+          <figcaption class="spec-card-head">
+            <span class="spec-title">需求單</span>
+            <span class="spec-badge" id="specExampleLabel">範例：每週訂單整理</span>
+          </figcaption>
+          <dl class="spec-list">
+            <div class="spec-row" data-spec-row>
+              <dt>輸入</dt>
+              <dd id="specInput">三份不同通路的訂單 Excel</dd>
+            </div>
+            <div class="spec-row" data-spec-row>
+              <dt>處理</dt>
+              <dd id="specProcess">合併、去除重複、依商品加總</dd>
+            </div>
+            <div class="spec-row" data-spec-row>
+              <dt>輸出</dt>
+              <dd id="specOutput">每週一早上自動產生一張週報</dd>
+            </div>
+            <div class="spec-row highlight-row" data-spec-row>
+              <dt>驗收</dt>
+              <dd id="specAccept">總額對得回原始檔，缺漏另列清單</dd>
+            </div>
+          </dl>
+          <div class="spec-foot">
+            <span>四格寫清楚，就能估範圍與報價。</span>
+            <span class="spec-meta-chip" id="specMeta">起價 NT$2,500・3–5 天</span>
+          </div>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="services" class="section section-white">
+    <div class="container">
+      <div class="section-head reveal">
+        <div>
+          <p class="section-eyebrow">Services &amp; Pricing</p>
+          <h2>服務與價格</h2>
+          <p class="section-desc">價格為起價，依需求單確認後報正式價。主機、網域、API 等第三方費用由客戶直接支付，不代墊。</p>
+        </div>
+      </div>
+
+      <table class="services-table reveal">
+        <thead>
+          <tr>
+            <th scope="col">服務項目</th>
+            <th scope="col">適合誰</th>
+            <th scope="col">起價（NT$）</th>
+            <th scope="col">一般交期</th>
+            <th scope="col"><span class="sr-only"></span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">網站架設<span class="service-sub">WordPress 形象官網，後台可自行修改</span></th>
+            <td data-label="適合誰">需要官網、接案頁、產品介紹頁的店家與公司</td>
+            <td data-label="起價" class="price-cell"><span class="price-prefix">NT$</span>7,500</td>
+            <td data-label="一般交期" class="time-cell">5–10 個工作天</td>
+            <td class="action-cell"><button type="button" class="pick-service-btn" data-service="網站架設">帶入需求單 →</button></td>
+          </tr>
+          <tr>
+            <th scope="row">Excel／CSV 報表自動化<span class="service-sub">合併、加總、核對，一鍵產生報表</span></th>
+            <td data-label="適合誰">每週花好幾小時複製貼上報表的人</td>
+            <td data-label="起價" class="price-cell"><span class="price-prefix">NT$</span>2,500</td>
+            <td data-label="一般交期" class="time-cell">3–5 個工作天</td>
+            <td class="action-cell"><button type="button" class="pick-service-btn" data-service="Excel／CSV 報表自動化">帶入需求單 →</button></td>
+          </tr>
+          <tr>
+            <th scope="row">Python 資料爬取<span class="service-sub">公開網站資料整理成表格，可每日排程</span></th>
+            <td data-label="適合誰">需要定期收集公開資料的研究、行銷與營運</td>
+            <td data-label="起價" class="price-cell"><span class="price-prefix">NT$</span>3,000</td>
+            <td data-label="一般交期" class="time-cell">3–5 個工作天</td>
+            <td class="action-cell"><button type="button" class="pick-service-btn" data-service="Python 資料爬取">帶入需求單 →</button></td>
+          </tr>
+          <tr>
+            <th scope="row">TradingView 指標客製<span class="service-sub">Pine Script v6，含繁中設定說明</span></th>
+            <td data-label="適合誰">想把自己的交易規則做成圖表提醒的交易者</td>
+            <td data-label="起價" class="price-cell"><span class="price-prefix">NT$</span>3,000<span class="price-prefix">／組</span></td>
+            <td data-label="一般交期" class="time-cell">確認規格後 5 天</td>
+            <td class="action-cell"><button type="button" class="pick-service-btn" data-service="TradingView 指標客製">帶入需求單 →</button></td>
+          </tr>
+          <tr>
+            <th scope="row">社群客服自動回覆<span class="service-sub">常見問題自動回，個資與訂單轉真人</span></th>
+            <td data-label="適合誰">同一個問題每天被問十次的小品牌</td>
+            <td data-label="起價" class="price-cell"><span class="price-prefix">NT$</span>5,000<span class="price-prefix">／平台</span></td>
+            <td data-label="一般交期" class="time-cell">依平台權限而定</td>
+            <td class="action-cell"><button type="button" class="pick-service-btn" data-service="社群客服自動回覆">帶入需求單 →</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="works" class="section">
+    <div class="container">
+      <div class="section-head reveal">
+        <div>
+          <p class="section-eyebrow">Selected Works</p>
+          <h2>實際作品</h2>
+          <p class="section-desc">自己每天在用的工具，點擊圖片可放大檢視。截圖已去除帳號與個人資料，只展示功能，不提供原始碼。</p>
+        </div>
+      </div>
+
+      <div class="works-grid">
+        <article class="work-card reveal">
+          <button type="button" class="work-media" data-lightbox-src="img/terminal.jpg" data-lightbox-title="選股小終端" data-lightbox-desc="台股選股網頁程式：大盤資金流、族群輪動泡泡圖、當沖與波段選股，電腦和手機都能用。自建資料庫、自架主機運作。">
+            <img src="img/terminal.jpg" alt="Blackbean 選股小終端的電腦版與手機版畫面，顯示大盤資金流與族群輪動泡泡圖" loading="lazy" width="1200" height="900">
+            <span class="work-zoom-hint">點擊放大</span>
+          </button>
+          <div class="work-body">
+            <div class="work-tags">
+              <span class="work-tag">Web App</span>
+              <span class="work-tag">自建資料庫</span>
+              <span class="work-tag">RWD</span>
+            </div>
+            <h3>選股小終端</h3>
+            <p>台股選股網頁程式：大盤資金流、族群輪動泡泡圖、當沖與波段選股，電腦和手機都能用。自建資料庫、自架主機運作。</p>
+          </div>
+        </article>
+
+        <article class="work-card reveal">
+          <button type="button" class="work-media" data-lightbox-src="img/pantlas.jpg" data-lightbox-title="盤圖 PANTLAS" data-lightbox-desc="台股研究工作區：市場總覽、恐慌指數、三大法人、融資維持率。前台 React 可安裝成 App，後台 ASP.NET Core。">
+            <img src="img/pantlas.jpg" alt="盤圖 PANTLAS 的電腦版與手機版畫面，顯示今日市場總覽" loading="lazy" width="1200" height="900">
+            <span class="work-zoom-hint">點擊放大</span>
+          </button>
+          <div class="work-body">
+            <div class="work-tags">
+              <span class="work-tag">React PWA</span>
+              <span class="work-tag">ASP.NET Core</span>
+            </div>
+            <h3>盤圖 PANTLAS</h3>
+            <p>台股研究工作區：市場總覽、恐慌指數、三大法人、融資維持率。前台 React 可安裝成 App，後台 ASP.NET Core。</p>
+          </div>
+        </article>
+
+        <article class="work-card reveal">
+          <button type="button" class="work-media" data-lightbox-src="img/tradingview.jpg" data-lightbox-title="TradingView 指標" data-lightbox-desc="Pine Script v6 自製指標：動態壓力與支撐、訊號評分標籤、多週期趨勢共鳴副圖。僅展示功能，不代表任何投資績效。">
+            <img src="img/tradingview.jpg" alt="TradingView 自製指標畫面：動態壓力支撐與訊號評分標籤" loading="lazy" width="1200" height="900">
+            <span class="work-zoom-hint">點擊放大</span>
+          </button>
+          <div class="work-body">
+            <div class="work-tags">
+              <span class="work-tag">Pine Script v6</span>
+              <span class="work-tag">指標客製</span>
+            </div>
+            <h3>TradingView 指標</h3>
+            <p>Pine Script v6 自製指標：動態壓力與支撐、訊號評分標籤、多週期趨勢共鳴副圖。僅展示功能，不代表任何投資績效。</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="process" class="section section-dark">
+    <div class="container">
+      <div class="section-head reveal">
+        <div>
+          <p class="section-eyebrow">Workflow</p>
+          <h2>合作流程</h2>
+          <p class="section-desc">每一步都白紙黑字對齊，不猜需求、不臨時加價。</p>
+        </div>
+      </div>
+
+      <ol class="process-list">
+        <li class="process-step reveal">
+          <span class="step-num">1</span>
+          <h3>寫需求單</h3>
+          <p>輸入、處理、輸出、驗收四格，樣本請用假資料。</p>
+        </li>
+        <li class="process-step reveal">
+          <span class="step-num">2</span>
+          <h3>報價與驗收清單</h3>
+          <p>範圍、修改次數、交期寫成一張單，雙方確認。</p>
+        </li>
+        <li class="process-step reveal">
+          <span class="step-num">3</span>
+          <h3>付 30% 訂金</h3>
+          <p>訂金入帳後排程開工。</p>
+        </li>
+        <li class="process-step reveal">
+          <span class="step-num">4</span>
+          <h3>開發與測試</h3>
+          <p>照驗收清單逐項測，附測試紀錄。</p>
+        </li>
+        <li class="process-step reveal">
+          <span class="step-num">5</span>
+          <h3>驗收付 70%</h3>
+          <p>交付後 7 天內免費修正錯誤。</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container contact-grid">
+      <div class="boundary-card reveal">
+        <p class="section-eyebrow">Scope Boundary</p>
+        <h2>我不接的案子</h2>
+        <p class="boundary-sub">先說清楚不做什麼，能幫彼此省下最多時間。</p>
+        <ul class="boundary-list">
+          <li><span class="boundary-icon" aria-hidden="true">✕</span><span>需要繞過登入、驗證碼或付費牆的資料爬取</span></li>
+          <li><span class="boundary-icon" aria-hidden="true">✕</span><span>要求保證投資獲利的指標或程式</span></li>
+          <li><span class="boundary-icon" aria-hidden="true">✕</span><span>需要交出帳號密碼才能進行的工作</span></li>
+          <li><span class="boundary-icon" aria-hidden="true">✕</span><span>沒有驗收標準、做不完的「什麼都要」</span></li>
+        </ul>
+      </div>
+
+      <div id="contact" class="contact-card reveal">
+        <p class="section-eyebrow">Start a Project</p>
+        <h2>快速寫需求單</h2>
+        <p>填完四格一鍵複製貼到 LINE（沒想法也可留空直接聊），一個工作天內回覆能不能做與大概報價。</p>
+
+        <form id="specForm" class="builder-grid" onsubmit="return false;">
+          <div class="field field-full">
+            <label for="fService">服務類型</label>
+            <select id="fService">
+              <option value="Excel／CSV 報表自動化">Excel／CSV 報表自動化（NT$2,500 起）</option>
+              <option value="網站架設">網站架設（NT$7,500 起）</option>
+              <option value="Python 資料爬取">Python 資料爬取（NT$3,000 起）</option>
+              <option value="TradingView 指標客製">TradingView 指標客製（NT$3,000／組起）</option>
+              <option value="社群客服自動回覆">社群客服自動回覆（NT$5,000／平台起）</option>
+              <option value="其他客製需求">其他客製需求</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fInput">輸入（原始資料／來源）</label>
+            <input id="fInput" type="text" placeholder="例：三個通路的訂單 Excel">
+          </div>
+          <div class="field">
+            <label for="fProcess">處理（想自動化的步驟）</label>
+            <input id="fProcess" type="text" placeholder="例：合併去重、依商品加總">
+          </div>
+          <div class="field">
+            <label for="fOutput">輸出（最後要拿到什麼）</label>
+            <input id="fOutput" type="text" placeholder="例：每週一自動產生週報">
+          </div>
+          <div class="field">
+            <label for="fAccept">驗收（怎麼算做對）</label>
+            <input id="fAccept" type="text" placeholder="例：總額對得回原始檔">
+          </div>
+        </form>
+
+        <div class="builder-actions">
+          <button type="button" class="btn btn-primary" id="copySpecBtn">一鍵複製需求單</button>
+          <a href="https://lin.ee/RW7y4bC" target="_blank" rel="noopener noreferrer" class="btn btn-outline" id="copyAndLineBtn">複製並開 LINE</a>
+        </div>
+
+        <div class="contact-links">
+          <a href="https://lin.ee/RW7y4bC" target="_blank" rel="noopener noreferrer" class="contact-link is-line">
+            <span>LINE 官方帳號</span>
+            <small>@284alwoz ↗</small>
+          </a>
+          <a href="https://www.instagram.com/black_bean_soldier/" target="_blank" rel="noopener noreferrer" class="contact-link">
+            <span>Instagram</span>
+            <small>@black_bean_soldier ↗</small>
+          </a>
+        </div>
+
+        <div class="contact-qrs">
+          <div class="contact-qr-box">
+            <img src="img/line_qr.png" alt="LINE 官方帳號 QR Code" loading="lazy" width="68" height="68">
+            <div class="contact-qr-meta">
+              <strong>手機掃碼加 LINE</strong>
+              <span>@284alwoz</span>
+            </div>
+          </div>
+          <div class="contact-qr-box">
+            <img src="img/ig_qr.png" alt="Instagram QR Code" loading="lazy" width="68" height="68">
+            <div class="contact-qr-meta">
+              <strong>追蹤 Instagram</strong>
+              <span>@black_bean_soldier</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  © 2026 黑豆小兵工作室・<a href="https://www.instagram.com/black_bean_soldier/" target="_blank" rel="noopener noreferrer">Instagram @black_bean_soldier</a>
+</footer>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle" aria-hidden="true">
+  <div class="lightbox-inner">
+    <div class="lightbox-bar">
+      <h3 class="lightbox-title" id="lightboxTitle"></h3>
+      <button type="button" class="lightbox-close" id="lightboxClose" aria-label="關閉預覽">×</button>
+    </div>
+    <img class="lightbox-img" id="lightboxImg" src="" alt="">
+    <p class="lightbox-caption" id="lightboxCaption"></p>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  // 1. Header scroll state & progress bar
+  const header = document.getElementById('siteHeader');
+  const progress = document.getElementById('scrollProgress');
+  const navLinks = Array.from(document.querySelectorAll('.nav-link'));
+  const sections = ['services', 'works', 'process'].map(id => document.getElementById(id)).filter(Boolean);
+
+  function onScroll() {
+    const y = window.scrollY;
+    header.classList.toggle('scrolled', y > 16);
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    progress.style.width = max > 0 ? Math.min(100, (y / max) * 100) + '%' : '0%';
+
+    let current = '';
+    for (const sec of sections) {
+      if (y + 140 >= sec.offsetTop) current = sec.id;
+    }
+    navLinks.forEach(link => {
+      link.classList.toggle('active', link.getAttribute('href') === '#' + current);
+    });
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  // 2. Mobile menu
+  const menuToggle = document.getElementById('menuToggle');
+  const mainNav = document.getElementById('mainNav');
+  menuToggle.addEventListener('click', () => {
+    const open = mainNav.classList.toggle('open');
+    menuToggle.setAttribute('aria-expanded', String(open));
+  });
+  mainNav.querySelectorAll('a').forEach(a => {
+    a.addEventListener('click', () => {
+      mainNav.classList.remove('open');
+      menuToggle.setAttribute('aria-expanded', 'false');
+    });
+  });
+
+  // 3. Interactive Hero Spec Card presets
+  const presets = {
+    excel: {
+      label: '範例：每週訂單整理',
+      input: '三份不同通路的訂單 Excel',
+      process: '合併、去除重複、依商品加總',
+      output: '每週一早上自動產生一張週報',
+      accept: '總額對得回原始檔，缺漏另列清單',
+      meta: '起價 NT$2,500・3–5 天'
+    },
+    crawler: {
+      label: '範例：公開資料定時爬取',
+      input: '兩個政府／公開網站的每日公告頁',
+      process: '抓取欄位、清理格式、比對新增項目',
+      output: '每天早上 8 點產出最新 CSV 表格',
+      accept: '欄位完整無亂碼，抓不到時留錯誤紀錄',
+      meta: '起價 NT$3,000・3–5 天'
+    },
+    tv: {
+      label: '範例：TradingView 策略提醒',
+      input: '均線排列＋量能突破與回測條件',
+      process: '寫成 Pine Script v6 指標與評分邏輯',
+      output: '圖表標示買賣點並串接快訊通知',
+      accept: '訊號位置與指定 K 棒一致，附中文說明',
+      meta: '起價 NT$3,000／組・5 天'
+    },
+    web: {
+      label: '範例：品牌形象官網',
+      input: '品牌介紹、服務項目與作品照片',
+      process: 'WordPress 響應式排版＋聯絡表單串接',
+      output: '桌機與手機皆好讀的官網與可編輯後台',
+      accept: '手機不跑版、表單能收信、後台可自行改文',
+      meta: '起價 NT$7,500・5–10 天'
+    }
+  };
+
+  const specTabs = document.querySelectorAll('.spec-tab');
+  const specRows = document.querySelectorAll('[data-spec-row]');
+  const elLabel = document.getElementById('specExampleLabel');
+  const elInput = document.getElementById('specInput');
+  const elProcess = document.getElementById('specProcess');
+  const elOutput = document.getElementById('specOutput');
+  const elAccept = document.getElementById('specAccept');
+  const elMeta = document.getElementById('specMeta');
+
+  specTabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      const p = presets[tab.dataset.preset];
+      if (!p) return;
+      specTabs.forEach(t => {
+        t.classList.toggle('active', t === tab);
+        t.setAttribute('aria-selected', String(t === tab));
+      });
+      specRows.forEach(r => r.classList.add('is-switching'));
+      setTimeout(() => {
+        elLabel.textContent = p.label;
+        elInput.textContent = p.input;
+        elProcess.textContent = p.process;
+        elOutput.textContent = p.output;
+        elAccept.textContent = p.accept;
+        elMeta.textContent = p.meta;
+        specRows.forEach(r => r.classList.remove('is-switching'));
+      }, 150);
+    });
+  });
+
+  // 4. Service -> jump & prefill Spec Builder
+  const fService = document.getElementById('fService');
+  const fInput = document.getElementById('fInput');
+  document.querySelectorAll('.pick-service-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      fService.value = btn.dataset.service;
+      document.getElementById('contact').scrollIntoView({ behavior: 'smooth' });
+      setTimeout(() => fInput.focus(), 450);
+    });
+  });
+
+  // 5. Copy Spec Builder text
+  const toast = document.getElementById('toast');
+  let toastTimer;
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
+  }
+
+  function buildSpecText() {
+    const s = fService.value;
+    const i = document.getElementById('fInput').value.trim() || '（待補充）';
+    const p = document.getElementById('fProcess').value.trim() || '（待補充）';
+    const o = document.getElementById('fOutput').value.trim() || '（待補充）';
+    const a = document.getElementById('fAccept').value.trim() || '（待補充）';
+    return `【黑豆小兵工作室｜詢價需求單】\n服務類型：${s}\n輸入：${i}\n處理：${p}\n輸出：${o}\n驗收：${a}`;
+  }
+
+  async function copyText(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    }
+  }
+
+  document.getElementById('copySpecBtn').addEventListener('click', async () => {
+    const ok = await copyText(buildSpecText());
+    showToast(ok ? '已複製需求單！直接貼到 LINE 即可' : '複製失敗，請手動複製內容');
+  });
+
+  document.getElementById('copyAndLineBtn').addEventListener('click', async () => {
+    await copyText(buildSpecText());
+    showToast('已複製需求單，正在開啟 LINE...');
+  });
+
+  // 6. Lightbox
+  const lightbox = document.getElementById('lightbox');
+  const lbImg = document.getElementById('lightboxImg');
+  const lbTitle = document.getElementById('lightboxTitle');
+  const lbCaption = document.getElementById('lightboxCaption');
+  const lbClose = document.getElementById('lightboxClose');
+
+  function closeLightbox() {
+    lightbox.classList.remove('open');
+    lightbox.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  }
+
+  document.querySelectorAll('[data-lightbox-src]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      lbImg.src = btn.dataset.lightboxSrc;
+      lbImg.alt = btn.dataset.lightboxTitle;
+      lbTitle.textContent = btn.dataset.lightboxTitle;
+      lbCaption.textContent = btn.dataset.lightboxDesc;
+      lightbox.classList.add('open');
+      lightbox.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+      lbClose.focus();
+    });
+  });
+  lbClose.addEventListener('click', closeLightbox);
+  lightbox.addEventListener('click', (e) => { if (e.target === lightbox) closeLightbox(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && lightbox.classList.contains('open')) closeLightbox(); });
+
+  // 7. Scroll reveal
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in-view');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.02 });
+    document.querySelectorAll('.reveal').forEach((el, idx) => {
+      el.style.transitionDelay = (idx % 5) * 55 + 'ms';
+      io.observe(el);
+    });
+  } else {
+    document.querySelectorAll('.reveal').forEach(el => el.classList.add('in-view'));
+  }
+})();
+</script>
+</body>
+</html>
